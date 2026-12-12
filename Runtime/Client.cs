@@ -15,6 +15,11 @@ namespace Nox.Main.Runtime {
 		public void OnInitializeClient(IClientModCoreAPI api) {
 			Physics.simulationMode = SimulationMode.Script;
 			_coreAPI               = api;
+			TaskbarActions.Install(api);
+		}
+
+		public void OnPreDisposeClient() {
+			TaskbarActions.Uninstall();
 		}
 
 		private static IWorldAPI WorldAPI
