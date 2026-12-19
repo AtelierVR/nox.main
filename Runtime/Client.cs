@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Nox.CCK.Mods.Cores;
 using Nox.CCK.Mods.Initializers;
 using Cysharp.Threading.Tasks;
+using Nox.Assets;
 using Nox.CCK.Sessions;
 using Nox.CCK.Utils;
 using Nox.Worlds;
@@ -39,11 +40,15 @@ namespace Nox.Main.Runtime {
 				["set_current"] = true
 			};
 
-			var worldHash = config.Has("world.hash") ? config.Get<string>("world.hash") : null;
+			var worldRaw = config.Get<string>("world");
+			var world    = string.IsNullOrEmpty(worldRaw)
+				? Identifier.Invalid
+				: Identifier.Parse(worldRaw);
+			var worldHash = world.GetHash();
 			if (!string.IsNullOrEmpty(worldHash) && WorldAPI?.HasInCache(worldHash) == true) {
 				// Hash présent dans la config et fichier trouvé dans le cache local : chargement sans fetch réseau
 				sessionOptions["world_hash"] = worldHash;
-				var worldIdStr = config.Get<string>("world.id");
+				var worldIdStr = world.WithHash(null).ToString();
 				if (!string.IsNullOrEmpty(worldIdStr))
 					sessionOptions["world_identifier"] = worldIdStr;
 				_coreAPI.LoggerAPI.Log($"Loading world from local cache using hash '{worldHash}'.");
